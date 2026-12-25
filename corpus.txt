@@ -1,0 +1,36 @@
+A chatbot is an artificial intelligence software that simulates human-like conversation with users in natural language.
+Chatbots are useful through messaging apps, websites, mobile apps, or voice interfaces, providing instant 24/7 support and automating repetitive queries.
+From a technological point of view, a chatbot represents the evolution of a Question Answering system powered by Natural Language Processing and Machine Learning.
+Natural Language Processing, or NLP, works by enabling computers to read, analyze, understand, and derive meaning from human language using tokenization, normalization, and machine learning.
+NLP supports many real-world tasks including automatic summarization, machine translation, named entity recognition, sentiment analysis, speech recognition, topic segmentation, and question answering.
+NLTK stands for Natural Language Toolkit, which is a widely used Python library for working with human language data, tokenization, stemming, lemmatization, stopword removal, and text classification.
+Tokenization is the process of splitting a sentence or paragraph into smaller units called tokens, such as individual words or sentences.
+Lemmatization converts words to their dictionary base form, such as running to run or studies to study.
+Stemming reduces words to their root form by chopping off suffixes, which is faster but sometimes produces non-dictionary words.
+Lowercasing converts all characters in text to lowercase so uppercase and lowercase versions of the same word are treated identically as the same token.
+Noise removal eliminates punctuation, extra whitespace, special symbols, and irrelevant characters so the machine learning model focuses on meaningful words.
+Stopwords are common words such as is, the, an, and, or in that appear frequently in text and usually add little semantic value during similarity matching.
+TF-IDF stands for Term Frequency Inverse Document Frequency, a numerical statistic that measures how important a word is to a document relative to a collection of documents.
+Term Frequency measures how often a word appears in a specific sentence or document.
+Inverse Document Frequency downweights words that appear in many documents and boosts rare, informative keywords.
+Cosine similarity measures the cosine of the angle between two non-zero vectors in a multi-dimensional space to determine how similar two pieces of text are.
+A cosine similarity score close to 1 means two sentences are very similar in meaning and word usage, while a score of 0 means they share no common terms.
+Scikit-learn is a popular Python machine learning library providing tools like TfidfVectorizer and cosine_similarity for text feature extraction and similarity computation.
+Machine Learning is a subset of artificial intelligence in which algorithms learn patterns from data instead of following only explicitly programmed rules.
+Supervised learning trains a model on labeled input-output pairs, such as classifying messages into known intents like greeting, question, or farewell.
+Unsupervised learning discovers hidden structure in unlabeled data, such as clustering similar sentences or topics together.
+Retrieval-based chatbots select the best matching response from a predefined knowledge base or corpus using similarity scoring, rules, or classifiers.
+Generative chatbots construct brand-new responses word by word using deep learning models such as sequence-to-sequence networks or transformers.
+Deep learning uses multi-layer artificial neural networks to automatically learn complex representations from large amounts of text, audio, or image data.
+A neural network consists of interconnected layers of artificial neurons that adjust weights during training to minimize prediction error.
+Transformers are modern deep learning architectures based on self-attention mechanisms that power large language models and advanced conversational agents.
+Python is the most popular programming language for chatbots and NLP because of its readable syntax and rich ecosystem including NLTK, Scikit-learn, NumPy, PyTorch, and TensorFlow.
+NumPy is a fundamental Python library for fast numerical computing, multidimensional arrays, and mathematical operations used under the hood by Scikit-learn.
+This Live Chatbot project follows a six-step pipeline: import libraries, set up NLTK, normalize text casing, remove unnecessary noise, compute keyword similarity using TF-IDF and cosine similarity, and generate the best response.
+To extend this final year project further, you can add a larger domain corpus, voice input and output, database logging, sentiment detection, or connect it to a messaging platform like Telegram or WhatsApp.
+The evaluation of a chatbot commonly uses metrics such as response accuracy, precision, recall, F1 score, user satisfaction, and fallback rate.
+A fallback response is triggered when the highest similarity score falls below a threshold, letting the chatbot politely ask the user to rephrase instead of giving a wrong answer.
+Chatbots are widely used in education, healthcare, e-commerce, banking, IT helpdesks, travel booking, and college admission portals.
+Good training data for a chatbot should be clean, well-formatted, relevant to the target domain, free of duplicate noise, and regularly updated based on user questions.
+When a user asks a question, this chatbot appends the query to its sentence corpus, converts all sentences into TF-IDF vectors, compares the query vector against every sentence using cosine similarity, and returns the closest match.
+You can customize this chatbot by editing the corpus.txt file with sentences about your own domain, such as a college FAQ, hospital assistant, or e-commerce support bot.
