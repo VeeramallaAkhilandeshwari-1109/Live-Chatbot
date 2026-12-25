@@ -1,0 +1,45 @@
+============================================================
+  LIVE CHATBOT - SAMPLE EXECUTION OUTPUT
+  Engine: NLTK WordNetLemmatizer + Scikit-Learn TF-IDF + Cosine Similarity
+  Corpus: corpus.txt (36 sentences)
+============================================================
+
+You : Hi!
+Bot : Hi there! How can I help you today? Try asking how this chatbot works!
+      [intent=greeting, score=1.0000, tokens=['hi']]
+
+You : Who are you?
+Bot : I am the Live Chatbot built in Python for the Final Year Project. I preprocess your message (lowercasing, noise removal, tokenization, and lemmatization), score it with TF-IDF + cosine similarity against my knowledge base, and return the best match. Try asking: 'What is a chatbot?', 'How does NLP work?', 'Explain TF-IDF', or 'What is cosine similarity?'
+      [intent=identity, score=1.0000, tokens=['who', 'are', 'you']]
+
+You : What is a chatbot?
+Bot : A chatbot is an artificial intelligence software that simulates human-like conversation with users in natural language.
+      [intent=knowledge_match, score=0.2234, tokens=['what', 'is', 'a', 'chatbot']]
+
+You : How does NLP work?
+Bot : Natural Language Processing, or NLP, works by enabling computers to read, analyze, understand, and derive meaning from human language using tokenization, normalization, and machine learning.
+      [intent=knowledge_match, score=0.3361, tokens=['how', 'doe', 'nlp', 'work']]
+
+You : What is lemmatization?
+Bot : Lemmatization converts words to their dictionary base form, such as running to run or studies to study.
+      [intent=knowledge_match, score=0.2979, tokens=['what', 'is', 'lemmatization']]
+
+You : Explain TF-IDF
+Bot : TF-IDF stands for Term Frequency Inverse Document Frequency, a numerical statistic that measures how important a word is to a document relative to a collection of documents.
+      [intent=knowledge_match, score=0.3074, tokens=['explain', 'tf', 'idf']]
+
+You : What is cosine similarity?
+Bot : Cosine similarity measures the cosine of the angle between two non-zero vectors in a multi-dimensional space to determine how similar two pieces of text are.
+      [intent=knowledge_match, score=0.3821, tokens=['what', 'is', 'cosine', 'similarity']]
+
+You : How can I customize this chatbot?
+Bot : You can customize this chatbot by editing the corpus.txt file with sentences about your own domain, such as a college FAQ, hospital assistant, or e-commerce support bot.
+      [intent=knowledge_match, score=0.3233, tokens=['how', 'can', 'i', 'customize', 'this', 'chatbot']]
+
+You : Tell me about quantum toaster ovens
+Bot : I'm not fully sure about that yet. Try asking about chatbots, NLP, NLTK, tokenization, lemmatization, TF-IDF, cosine similarity, machine learning, or Python!
+      [intent=fallback, score=0.0000, tokens=['tell', 'me', 'about', 'quantum', 'toaster', 'oven']]
+
+You : Thanks, bye!
+Bot : Goodbye! Thanks for chatting with the Live Chatbot.
+      [intent=farewell, score=1.0000, tokens=['thanks', 'bye']]
