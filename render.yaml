@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: live-chatbot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -c "import nltk; [nltk.download(p, quiet=True) for p in ('punkt', 'punkt_tab', 'wordnet', 'omw-1.4')]"
+    startCommand: python app.py
+    healthCheckPath: /health
