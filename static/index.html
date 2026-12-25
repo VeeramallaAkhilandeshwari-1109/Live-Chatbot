@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Chatbot — NLP &amp; TF-IDF</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #17233d;
+      --border: #253456;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --bot-bg: #162138;
+      --user-bg: linear-gradient(135deg, #2563eb, #4f46e5);
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(700px 450px at 90% 0%, rgba(99, 102, 241, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: stretch;
+      min-height: calc(100vh - 40px);
+    }
+
+    .card {
+      background: rgba(17, 26, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(23, 35, 61, 0.65);
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #0b1120;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 255px);
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 14.5px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .meta {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 20px 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .composer {
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #0d1527;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    button.send {
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0b1120;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button.send:hover { filter: brightness(1.08); }
+    button.send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .sidebar {
+      padding: 18px;
+      gap: 16px;
+    }
+
+    .side-section {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .side-section h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+
+    .kv {
+      display: grid;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .kv div span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .token {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .btn-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .messages { max-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="card">
+      <header class="header">
+        <div class="title-wrap">
+          <div class="avatar">AI</div>
+          <div>
+            <h1>Live Chatbot — Final Year Project</h1>
+            <p class="subtitle" id="engineSubtitle">Loading NLP pipeline...</p>
+          </div>
+        </div>
+        <div class="status"><span class="dot"></span>Live</div>
+      </header>
+
+      <section class="messages" id="messages"></section>
+
+      <div class="chips" id="chips"></div>
+
+      <form class="composer" id="chatForm">
+        <input type="text" id="msgInput" placeholder="Ask about chatbots, NLP, NLTK, TF-IDF, cosine similarity..." autocomplete="off" />
+        <button type="submit" class="send" id="sendBtn">Send</button>
+      </form>
+    </main>
+
+    <aside class="card sidebar">
+      <div class="side-section">
+        <h2>Pipeline Inspector</h2>
+        <div class="kv">
+          <div><span>Last Intent</span><strong id="inspIntent">—</strong></div>
+          <div><span>Cosine Similarity Score</span><strong id="inspScore">—</strong></div>
+          <div><span>Corpus Sentences</span><strong id="inspCorpus">—</strong></div>
+          <div><span>Normalized Tokens</span><div class="tokens" id="inspTokens"><span style="color:var(--muted)">Send a message to inspect</span></div></div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h2>Outputs &amp; Controls</h2>
+        <div class="actions">
+          <a class="btn-link" href="/output" target="_blank">View Saved Demo Output</a>
+          <button type="button" class="btn-link" id="downloadBtn">Download Chat Transcript</button>
+          <button type="button" class="btn-link" id="clearBtn">Clear Conversation</button>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h2>6-Step Process</h2>
+        <div class="kv" style="color:var(--muted);font-size:12px;gap:5px;">
+          <div>1. Import libraries</div>
+          <div>2. Setup NLTK / lemmatizer</div>
+          <div>3. Lowercase normalization</div>
+          <div>4. Noise &amp; punctuation removal</div>
+          <div>5. TF-IDF + cosine similarity</div>
+          <div>6. Generate best response</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const chipsEl = document.getElementById("chips");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const engineSubtitle = document.getElementById("engineSubtitle");
+    const inspIntent = document.getElementById("inspIntent");
+    const inspScore = document.getElementById("inspScore");
+    const inspCorpus = document.getElementById("inspCorpus");
+    const inspTokens = document.getElementById("inspTokens");
+
+    const transcript = [];
+
+    function addMessage(role, text, meta = null) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (meta && role === "bot") {
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "meta";
+        const scoreStr = typeof meta.confidence === "number" ? meta.confidence.toFixed(4) : "—";
+        metaDiv.innerHTML = `<span class="pill">intent: ${meta.intent}</span><span class="pill">similarity: ${scoreStr}</span>`;
+        div.appendChild(metaDiv);
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      transcript.push(`${role === "user" ? "You" : "Bot"}: ${text}`);
+    }
+
+    function updateInspector(meta) {
+      inspIntent.textContent = meta.intent || "—";
+      inspScore.textContent = typeof meta.confidence === "number" ? meta.confidence.toFixed(4) : "—";
+      inspTokens.innerHTML = "";
+      if (Array.isArray(meta.tokens) && meta.tokens.length > 0) {
+        meta.tokens.forEach((tok) => {
+          const span = document.createElement("span");
+          span.className = "token";
+          span.textContent = tok;
+          inspTokens.appendChild(span);
+        });
+      } else {
+        inspTokens.innerHTML = `<span style="color:var(--muted)">No tokens</span>`;
+      }
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      addMessage("user", trimmed);
+      input.value = "";
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addMessage("bot", data.error || "Something went wrong.");
+        } else {
+          addMessage("bot", data.reply, data);
+          updateInspector(data);
+        }
+      } catch (err) {
+        addMessage("bot", "Could not reach the chatbot server. Make sure app.py is running.");
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      messagesEl.innerHTML = "";
+      transcript.length = 0;
+      addMessage("bot", "Conversation cleared! Ask me anything about chatbots, NLP, TF-IDF, or Python.");
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([transcript.join("\n\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "live_chatbot_transcript.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function init() {
+      try {
+        const res = await fetch("/api/info");
+        const info = await res.json();
+        engineSubtitle.textContent = info.engine;
+        inspCorpus.textContent = `${info.corpus_sentences} (${info.corpus_file})`;
+        (info.sample_prompts || []).forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = p;
+          btn.addEventListener("click", () => sendMessage(p));
+          chipsEl.appendChild(btn);
+        });
+      } catch (err) {
+        engineSubtitle.textContent = "Server info unavailable";
+      }
+      addMessage("bot", "Hello! I'm your Live NLP Chatbot. Pick a suggested question below or type your own message.");
+    }
+
+    init();
+  </script>
+</body>
+</html>
